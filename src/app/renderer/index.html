@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>AiGodot Studio</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; display: grid; grid-template-columns: 260px 1fr 300px; height: 100vh; }
+  section { padding: 12px; overflow: auto; border-right: 1px solid #8884; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 0 0 8px; }
+  ul { list-style: none; padding-left: 14px; margin: 0; }
+  #scenes, #tree { padding-left: 0; }
+  li { padding: 2px 4px; border-radius: 4px; }
+  li.pick { cursor: pointer; } li.pick:hover { background: #8883; }
+  .type { opacity: .55; font-size: 12px; margin-left: 6px; }
+  label { display: block; margin: 10px 0 2px; font-size: 12px; opacity: .8; }
+  input { width: 100%; box-sizing: border-box; }
+  button { margin-top: 8px; }
+  #msg { margin-top: 10px; font-size: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<section><h2>Proje</h2><button id="open">Proje aç…</button><div id="pname"></div><ul id="scenes"></ul></section>
+<section><h2>Explorer</h2><ul id="tree"></ul></section>
+<section>
+  <h2>Ayarlar</h2>
+  <p style="font-size:12px;opacity:.7">Boş bırakılan ayar kapalıdır; Studio kendiliğinden bir değer seçmez.</p>
+  <label for="autosave">Otomatik kaydet aralığı (saniye)</label><input id="autosave" inputmode="numeric" placeholder="boş = kapalı">
+  <label for="godot">Godot yolu</label><input id="godot" placeholder="/yol/godot">
+  <label for="gto">Godot zaman aşımı (saniye)</label><input id="gto" inputmode="numeric">
+  <button id="apply">Uygula</button>
+  <div id="msg"></div>
+</section>
+<script src="renderer.js"></script>
+</body>
+</html>
