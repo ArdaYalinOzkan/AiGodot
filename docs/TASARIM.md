@@ -8,9 +8,11 @@ Godot hâlâ Godot: sıfırdan oyun yapma aracı. **Bu Studio Roblox değil ve R
 
 Bu yüzden Roblox'a özgü kalıplar (Toolbox, hazır model pazarı vb.) ürüne dahil edilmez. AI'a ne dersen onu yapar, projeye önceden dayatılmış bir davranış yoktur.
 
+**Tercih yok ilkesi (motor özgürlüğü).** Studio hiçbir oyun tasarımı kararı vermez ve hiçbir standart dayatmaz: hazır oyuncu karakteri yok, R6/R15 gibi standart yok, hazır kontrol şeması yok, hazır kamera yok, hazır fizik/etkileşim kalıbı yok. Kullanıcı gerçek Godot'ta ne kadar özgürse Studio'da da o kadar özgürdür. Studio'nun işi, Godot'un sunduğu seçeneklerin **tamamını** rahat bir arayüzle ve AI ile kullanılabilir kılmaktır, bir kısmını öne çıkarıp ötekileri gizlemek ya da yeniden adlandırıp daraltmak değil. Bir özellik Roblox'ta böyle çalışıyor diye Studio'da öyle çalışmaz; Godot'ta nasılsa öyle sunulur (Godot'un kendi terimleri, tüm node türleri, tüm özellikleri).
+
 **Varsayılan yok ilkesi.** Studio ve geliştirme sürecinde hiçbir şey "varsayılan" diye kendiliğinden seçilmez: etkileşim türü, Godot sürümü, AI izinleri, snap adımı, malzeme, kamera hızı, her şey kullanıcıdan gelir. Değer belirtilmemişse Studio sormak zorundadır ya da özelliği kapalı bırakır. Bir ayarı kullanıcı seçene kadar sessizce dolduran kod yazılmaz. Tek istisna Godot'un kendi dosya biçiminin gerektirdiği zorunlu alanlardır (örn. `format=3`), bunlar kullanıcı ayarı değil, biçimin kuralıdır.
 
-Godot için Roblox Studio tarzı modelleme programı. Electron uygulaması, Godot arkada çalışır, proje dosyaları (`.tscn`, `.gd`, `project.godot`) tek gerçek kaynaktır.
+Godot için rahat bir build mekaniği ve AI kodlama programı. Electron uygulaması, Godot arkada çalışır, proje dosyaları (`.tscn`, `.gd`, `project.godot`) tek gerçek kaynaktır.
 
 ## 1. Temel ilkeler
 
@@ -33,10 +35,10 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 ### Parça ve malzeme
 | # | Özellik | Kontrol | Not | Aşama |
 |---|---|---|---|---|
-| 4 | Renk ve Material ön ayarları | K+AI | Roblox malzeme isimleri StandardMaterial3D'ye eşlenir | 3 |
+| 4 | Renk ve malzeme | K+AI | Godot'un Material tipleri ve tüm özellikleri olduğu gibi (ön ayar listesi dayatılmaz) | 3 |
 | 5 | Transparency, Reflectance | K+AI | alpha ve metallic/specular | 3 |
-| 6 | Anchored | K+AI | StaticBody3D / RigidBody3D seçimi. AI kodla uyum için değiştirebilir | 3 |
-| 7 | CanCollide / CanTouch / CanQuery | K+AI | Collision layer/mask. AI değiştirebilir | 3 |
+| 6 | Fizik gövdesi türü | K+AI | Godot'un tüm gövde türleri (hiçbiri, StaticBody3D, RigidBody3D, CharacterBody3D, AnimatableBody3D, Area3D...) kullanıcı seçer. AI kodla uyum için değiştirebilir | 3 |
+| 7 | Çarpışma ayarları | K+AI | Godot'un collision layer/mask ve shape seçenekleri olduğu gibi. AI değiştirebilir | 3 |
 | 8 | Massless, yoğunluk, PhysicsMaterial | K+AI | | 5 |
 | 9 | Texture ve Decal | K | | 5 |
 | 12 | MeshPart (dışarıdan .glb/.obj) | K | Asset Manager ile bağlanır | 5 |
@@ -45,7 +47,7 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 ### Gruplama
 | # | Özellik | Kontrol | Not | Aşama |
 |---|---|---|---|---|
-| 15 | Model nesnesi (PrimaryPart, pivot) | K | AI'ın "bu kapının ana parçası" bilgisi için de kullanılır | 3 |
+| 15 | Grup pivotu ve grup türü | K | Grup sıradan bir Node3D ya da kullanıcının seçtiği başka bir node türü olabilir. "Ana parça" gibi Roblox kavramı yok | 3 |
 | 17 | Edit Pivot | K | | 3 |
 | 19 | Çift tıkla gruba gir, grup/parça geçişi | K | | 3 |
 
@@ -66,7 +68,7 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 31 | Kopyala / yapıştır / çoğalt | K | 3 |
 | 33 | Duplicate/Distribute tool (diziyi çoğalt) | K | 3 |
 | 37 | Seçim sınır kutusu ve boyut etiketi | K | 3 |
-| 38 | Odaklan (F), Roblox gibi kamera dolaşımı | K | 3 |
+| 38 | Odaklan, editör kamera dolaşımı | K | 3 |
 | 39 | Collisions modu (sürüklerken çarpışma) | K | 4 (Godot fiziğine ihtiyaç duyar, açık risk) |
 
 ### Paneller
@@ -172,7 +174,7 @@ Işık motoru, modellemeden **önce** gelir çünkü sonradan düzeltmesi çok z
 
 ## 5. Kararlar ve açık noktalar
 
-Verilen kararlar: AI modellemede sadece öneri sunar (izinle açılır) · script kodu gizli, dosya adı ve konum görünür · karakter sistemi yok · arazi ertelendi · performans paneli (#89) çıkarıldı · **Toolbox/model pazarı iptal** · AI motoru Claude Code, Linux · animasyon/efekt için hem AI hem elle arayüz · ürün Roblox kopyası değil, sadece rahat build mekaniği + AI kodlama.
+Verilen kararlar: AI modellemede sadece öneri sunar (izinle açılır) · script kodu gizli, dosya adı ve konum görünür · karakter sistemi yok · arazi ertelendi · performans paneli (#89) çıkarıldı · **Toolbox/model pazarı iptal** · AI motoru Claude Code, Linux · animasyon/efekt için hem AI hem elle arayüz · ürün Roblox kopyası değil, sadece rahat build mekaniği + AI kodlama · **tercih yok: Godot'un özgürlüğü olduğu gibi sunulur, hazır karakter/standart yok**.
 
 Henüz senden gelmemiş, bu yüzden **Studio ilgili özelliği sen karar verene kadar kapalı tutar / sorar**:
 1. **Godot sürümü:** Hangi sürümle çalışacağız? (Biçimin sürüme bağlı kısımları buna göre yazılır.)
