@@ -54,14 +54,18 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 #### Hareket türü (kolay görünüm → Godot karşılığı)
 Hiçbiri önceden seçili gelmez. Kullanıcı seçer.
 
-| Programda görünen ad | Ne demek | Godot karşılığı |
+| Programda görünen ad | Programda görünen tek cümlelik açıklama | Godot karşılığı |
 |---|---|---|
-| **No collision** (Çarpışmasız) | Sadece görüntü. Çarpışma yok, içinden geçilir | Gövdesiz MeshInstance3D |
-| **Fixed** (Sabit) | Yerinde durur, katıdır, hareket etmez (duvar, zemin) | StaticBody3D |
-| **Fixed, but movable** (Sabit ama hareket edebilir) | Normalde durur ama sen ya da kod hareket ettirince üstündekileri taşır, iter (kapı, asansör, hareketli platform) | AnimatableBody3D |
-| **Physics-driven** (Fizikli) | Yerçekimi ve çarpmalarla kendisi düşer, yuvarlanır (top, kasa) | RigidBody3D |
-| **Code-controlled** (Kodla yürüyen) | Fizik kendiliğinden yok, kod hareket ettirir, duvara çarpar (karakter, düşman) | CharacterBody3D |
-| **Trigger zone** (Bölge) | Katı değil, içinden geçilir ama biri girince/çıkınca haber verir (tetik alanı, dokunma algılama) | Area3D |
+| **No collision** | Only visible: nothing can touch it and it can't detect anything (decoration). | Gövdesiz MeshInstance3D |
+| **Fixed** | Never moves on its own and blocks everything that hits it (walls, floors). | StaticBody3D |
+| **Fixed, but movable** | Doesn't fall or get pushed, but moves when you or code tell it to, carrying and pushing things along (doors, elevators). | AnimatableBody3D |
+| **Physics-driven** | Falls, rolls and gets pushed around by real physics (balls, crates). | RigidBody3D |
+| **Code-controlled** | Moves only the way code tells it to, but stops at walls and slides along floors (players, enemies, patrol robots). | CharacterBody3D |
+| **Trigger zone** | Not solid, things pass through, but it reports when something enters or leaves (pressure plates, checkpoints, pickups). | Area3D |
+
+Bu açıklamalar seçeneğin yanında her zaman görünür. "Hangisi bana uyar?" gibi bir yardımcı soru kutusu **yok** (kullanıcı kararı): kullanıcı kendi seçer ya da AI'a söyler.
+
+**AI bu türleri serbestçe değiştirebilir (kullanıcı izni verildi).** Kullanıcı "bunu kapı gibi yap" dediğinde AI hareket türünü, çarpışma ve dokunma ayarlarını istediği gibi dönüştürebilir. Kolay listeyle sınırlı değildir: Godot'un tüm gövde türlerini kullanabilir ve gerekirse birleştirir (ör. düğme = Fixed gövde + üstünde Trigger zone). Bu, izin matrisinde "Properties" kategorisinin açık olduğu anlamına gelir. Modelleme kategorisi kuralı (sadece öneri) değişmedi.
 
 "Sabit ama hareket edebilir", Roblox'taki Anchored fikrinin Godot'ta doğru karşılığıdır: tamamen sabit görünür ama hareket ettirilebilir.
 
@@ -145,6 +149,27 @@ Tür kararı (voxel / heightmap) sonra verilecek. Aşama 6 yerine "sonra" listes
 | 91 | Proje aç/kaydet, otomatik kaydet/kurtarma | K | | 1 |
 | 93 | Çoklu sahne | K+AI | AI sahne oluşturup bağlayabilir | 5 |
 
+## 2b. AI mesaj kutusu: gösterip alıntılama (mentions)
+
+**Sorun:** "Kapının yanındaki iki düğmeden alttakini..." gibi tarifler hem zahmetli hem belirsiz.
+**Çözüm:** Mesaj kutusunun altında bir **Pick from scene** düğmesi.
+
+**Akış:**
+1. Mesajı yazarken bir yerde durursun, **Pick from scene** düğmesine basarsın.
+2. Seçim moduna girilir: fareyle 3D görünümden bir blok, grup, trigger zone, ışık, herhangi bir node'u ya da Explorer/Asset Manager'dan bir asset'i (model, doku, ses, script dosyası adı...) gösterirsin.
+3. Seçtiğin şey, yarım bıraktığın cümlede **imlecin olduğu yere** bir etiket (chip) olarak eklenir. Etiket nesnenin adını ve türünü gösterir (ör. `Button_B · Trigger zone`).
+4. Yazmaya kaldığın yerden devam edersin. Aynı mesajda istediğin kadar etiket olabilir.
+
+Örnek: "Kapıyı `Door` ... `Button_B` e basılınca 2,5 saniyede aç, 5 saniye sonra kapat."
+
+**Ayrıntılar:**
+- Etiketin üzerine gelince, 3D görünümde o nesne vurgulanır. Etikete tıklayınca kamera ona odaklanır.
+- Etiket silinebilir, taşınabilir, mesaj içinde başka yere sürüklenebilir.
+- AI'a giden mesajda her etiket, nesnenin kimliğiyle değiştirilir ve sonuna bir **"Referenced objects"** bloğu eklenir: yol, tür, ebeveyn, kardeşler, boyut/konum, bağlı script dosyasının adı (içeriği değil). Böylece AI hangi nesne olduğunu belirsizlik olmadan bilir.
+- Nesne Studio içinde yeniden adlandırılır ya da taşınırsa etiket güncellenir. Godot'ta dışarıdan değişip bulunamıyorsa etiket kırmızı olur ve göndermeden önce uyarır.
+- Aynı kutu hem bağlamsal hem genel AI menüsünde geçerlidir.
+- Yazılımsal olarak: etiket, mesaj modelinde `{ type: "node" | "asset", ref, label }` biçiminde bir parçadır, düz metinle iç içe geçer.
+
 ## 3. Mimari etkiler
 
 ```
@@ -186,7 +211,7 @@ Studio, kurulu `claude` komutunu alt süreç olarak başlatır (headless, akış
 2. **Işık motoru:** Burley+GGX, sky ambient, tonemap, gölge, sis, ışık türleri, Godot ile piksel karşılaştırma testi
 3. **Modelleme çekirdeği:** viewport, parçalar, gruplar, Explorer, araçlar, malzeme/çarpışma özellikleri, paneller, kısayollar
    - **3b:** Union / Subtract / Intersect / Separate
-4. **AI çekirdeği:** Claude Code alt süreci + yerel MCP sunucusu, komut katmanı araçları, bağlamsal + genel menü, izin matrisi, kod gizleme süzgeci, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
+4. **AI çekirdeği:** Claude Code alt süreci + yerel MCP sunucusu, mesaj kutusu ve **Pick from scene** etiketleri (2b), komut katmanı araçları, bağlamsal + genel menü, izin matrisi, kod gizleme süzgeci, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
 5. **Zenginleştirme:** Asset Manager, texture/decal, MeshPart, Export, efektler (#57), emülatör, çoklu sahne
 6. **Efektler:** su/hava, animasyon, parçacık, trail, outline, ses, cutscene, pathfinding
 7. **Arazi (ertelendi):** tür kararı sonra, fırça, generate, heightmap, su, malzeme boyama
