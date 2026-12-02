@@ -11,13 +11,25 @@ export const GODOT_STANDARD_MATERIAL = {
   specular: 0.5,
 } as const;
 
+/**
+ * Malzemesi OLMAYAN bir mesh'in Godot'taki görünümü: StandardMaterial3D varsayılanı DEĞİL, motorun yerleşik varsayılan gölgelendiricisi.
+ * Kaynak: servers/rendering/renderer_rd/forward_clustered/scene_shader_forward_clustered.cpp (default 3D material shader):
+ *   ALBEDO = vec3(0.6); ROUGHNESS = 0.8;   (ALBEDO shader'da LİNEERDİR)
+ */
+export const GODOT_DEFAULT_MESH_MATERIAL = {
+  albedoLinear: [0.6, 0.6, 0.6] as [number, number, number],
+  roughness: 0.8,
+  metallic: 0.0,
+  specular: 0.5, // shader varsayılanı
+} as const;
+
 export const GODOT_LIGHT = {
   energy: 1,
   specular: 0.5,
   range: 5,
-  attenuation: 1, // omni/spot decay
+  attenuation: 1, // omni_attenuation / spot_attenuation: mesafe sönümleme üssü (PARAM_ATTENUATION)
   spotAngleDeg: 45,
-  spotAttenuation: 1,
+  spotAngleAttenuation: 1, // spot_angle_attenuation: koni kenarı sönümleme (PARAM_SPOT_ATTENUATION)
 } as const;
 
 export const GODOT_ENVIRONMENT = {
