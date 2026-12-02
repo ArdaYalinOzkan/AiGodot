@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
@@ -21,15 +21,15 @@
 </style>
 </head>
 <body>
-<section><h2>Proje</h2><button id="open">Proje aç…</button><div id="pname"></div><ul id="scenes"></ul></section>
+<section><h2>Project</h2><button id="open">Open project…</button><div id="pname"></div><ul id="scenes"></ul></section>
 <section><h2>Explorer</h2><ul id="tree"></ul></section>
 <section>
-  <h2>Ayarlar</h2>
-  <p style="font-size:12px;opacity:.7">Boş bırakılan ayar kapalıdır; Studio kendiliğinden bir değer seçmez.</p>
-  <label for="autosave">Otomatik kaydet aralığı (saniye)</label><input id="autosave" inputmode="numeric" placeholder="boş = kapalı">
-  <label for="godot">Godot yolu</label><input id="godot" placeholder="/yol/godot">
-  <label for="gto">Godot zaman aşımı (saniye)</label><input id="gto" inputmode="numeric">
-  <button id="apply">Uygula</button>
+  <h2>Settings</h2>
+  <p style="font-size:12px;opacity:.7">A setting left empty stays off. Studio never picks a value on its own.</p>
+  <label for="autosave">Autosave interval (seconds)</label><input id="autosave" inputmode="numeric" placeholder="empty = off">
+  <label for="godot">Godot path</label><input id="godot" placeholder="/path/to/godot">
+  <label for="gto">Godot timeout (seconds)</label><input id="gto" inputmode="numeric">
+  <button id="apply">Apply</button>
   <div id="msg"></div>
 </section>
 <script src="renderer.js"></script>

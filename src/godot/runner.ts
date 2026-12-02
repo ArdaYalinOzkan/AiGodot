@@ -80,8 +80,8 @@ export interface GodotRunnerOptions {
 
 export class GodotRunner {
   constructor(private readonly opts: GodotRunnerOptions) {
-    if (!opts.binaryPath) throw new Error("Godot yolu belirtilmedi");
-    if (!(opts.timeoutMs > 0)) throw new Error("Zaman aşımı belirtilmedi");
+    if (!opts.binaryPath) throw new Error("Godot path was not provided");
+    if (!(opts.timeoutMs > 0)) throw new Error("Timeout was not provided");
   }
 
   run(args: string[], cwd?: string): Promise<RunResult> {

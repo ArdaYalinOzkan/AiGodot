@@ -80,7 +80,7 @@ export class Scene {
     assertValidName(opts.name);
     const parent = this.mustFind(opts.parent);
     if (this.childrenOf(opts.parent).some((c) => c.name === opts.name))
-      throw new SceneError(`"${opts.parent}" altında "${opts.name}" adlı düğüm zaten var`);
+      throw new SceneError(`A node named "${opts.name}" already exists under "${opts.parent}"`);
     const sec = newSection(
       "node",
       [
@@ -98,7 +98,7 @@ export class Scene {
   /** Düğümü ve altındaki her şeyi siler; bu düğümlere bağlı [connection]/[editable] kayıtlarını da. */
   removeNode(path: string): void {
     const node = this.mustFind(path);
-    if (node.parent === undefined) throw new SceneError("Kök düğüm silinemez");
+    if (node.parent === undefined) throw new SceneError("The root node cannot be deleted");
     for (const n of this.subtreeOf(path)) this.doc.removeSection(n.section);
     for (const c of this.doc.find("connection")) {
       const from = unquote(c.getAttr("from") ?? "") ?? "";
@@ -117,7 +117,7 @@ export class Scene {
     const node = this.mustFind(path);
     if (node.name === newName) return path;
     if (node.parent !== undefined && this.childrenOf(node.parent).some((c) => c.name === newName))
-      throw new SceneError(`"${newName}" adlı kardeş düğüm zaten var`);
+      throw new SceneError(`A sibling named "${newName}" already exists`);
     const oldPath = node.path;
     const newPath = node.parent === undefined ? "." : node.parent === "." ? newName : `${node.parent}/${newName}`;
     const subtree = this.subtreeOf(oldPath);
@@ -189,7 +189,7 @@ export class Scene {
 
   private mustFind(path: string): NodeInfo {
     const n = this.findNode(path);
-    if (!n) throw new SceneError(`Düğüm bulunamadı: "${path}"`);
+    if (!n) throw new SceneError(`Node not found: "${path}"`);
     return n;
   }
 
@@ -217,7 +217,7 @@ function replacePrefix(p: string, oldPrefix: string, newPrefix: string): string 
 }
 
 function assertValidName(name: string): void {
-  if (!name || /[./:@%"\n]/.test(name)) throw new SceneError(`Geçersiz düğüm adı: "${name}"`);
+  if (!name || /[./:@%"\n]/.test(name)) throw new SceneError(`Invalid node name: "${name}"`);
 }
 
 function randomSuffix(seed: string): string {

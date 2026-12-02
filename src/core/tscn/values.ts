@@ -98,7 +98,7 @@ export const color = (r: number, g: number, b: number, a = 1) =>
 
 /** Transform3D(b00, b01, b02, b10, ..., ox, oy, oz) — Godot'un yazım sırası: Basis sütun değil SATIR sırası. */
 export function transform3D(basis: number[], origin: [number, number, number]): string {
-  if (basis.length !== 9) throw new Error("basis 9 sayı olmalı");
+  if (basis.length !== 9) throw new Error("basis must have 9 numbers");
   return `Transform3D(${[...basis, ...origin].map(fmtBare).join(", ")})`;
 }
 

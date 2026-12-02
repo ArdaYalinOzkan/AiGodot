@@ -9,7 +9,7 @@ export class ProjectError extends Error {}
 /** Dosya Studio dışında (ör. Godot'ta) değiştirilmişse kaydetme reddedilir. */
 export class ConflictError extends ProjectError {
   constructor(public readonly resPath: string) {
-    super(`"${resPath}" Studio dışında değiştirilmiş. Üzerine yazılmadı.`);
+    super(`"${resPath}" was changed outside Studio. Nothing was overwritten.`);
   }
 }
 
@@ -35,7 +35,7 @@ export class GodotProject {
 
   static open(dir: string): GodotProject {
     const abs = resolve(dir);
-    if (!existsSync(join(abs, "project.godot"))) throw new ProjectError(`project.godot bulunamadı: ${abs}`);
+    if (!existsSync(join(abs, "project.godot"))) throw new ProjectError(`project.godot not found in: ${abs}`);
     return new GodotProject(abs);
   }
 
@@ -51,9 +51,9 @@ export class GodotProject {
 
   /** res://a/b.tscn → mutlak yol. Proje dışına çıkan yolları reddeder. */
   absPath(resPath: string): string {
-    if (!resPath.startsWith("res://")) throw new ProjectError(`res:// ile başlamalı: ${resPath}`);
+    if (!resPath.startsWith("res://")) throw new ProjectError(`Path must start with res://: ${resPath}`);
     const p = resolve(this.dir, resPath.slice("res://".length));
-    if (p !== this.dir && !p.startsWith(this.dir + sep)) throw new ProjectError(`Proje dışı yol: ${resPath}`);
+    if (p !== this.dir && !p.startsWith(this.dir + sep)) throw new ProjectError(`Path is outside the project: ${resPath}`);
     return p;
   }
 
@@ -81,7 +81,7 @@ export class GodotProject {
    */
   saveScene(resPath: string): void {
     const o = this.open.get(resPath);
-    if (!o) throw new ProjectError(`Açık sahne yok: ${resPath}`);
+    if (!o) throw new ProjectError(`Scene is not open: ${resPath}`);
     const abs = this.absPath(resPath);
     if (existsSync(abs) && sha(readFileSync(abs, "utf8")) !== o.baseHash) throw new ConflictError(resPath);
     const text = o.scene.serialize();
@@ -99,7 +99,7 @@ export class GodotProject {
   /** Çakışmada kullanıcı "Studio'nunkini yaz" derse. */
   forceSaveScene(resPath: string): void {
     const o = this.open.get(resPath);
-    if (!o) throw new ProjectError(`Açık sahne yok: ${resPath}`);
+    if (!o) throw new ProjectError(`Scene is not open: ${resPath}`);
     o.baseHash = existsSync(this.absPath(resPath)) ? sha(readFileSync(this.absPath(resPath), "utf8")) : "";
     this.saveScene(resPath);
   }
@@ -143,7 +143,7 @@ export class GodotProject {
    * Aralık ZORUNLU: kullanıcı belirler. Durdurmak için dönen fonksiyonu çağır.
    */
   startAutosave(intervalMs: number): () => void {
-    if (!(intervalMs > 0)) throw new ProjectError("Otomatik kaydet aralığı belirtilmedi");
+    if (!(intervalMs > 0)) throw new ProjectError("Autosave interval was not provided");
     const t = setInterval(() => {
       for (const p of this.open.keys()) this.autosaveRecovery(p);
     }, intervalMs);
@@ -168,7 +168,7 @@ export class GodotProject {
   /** Kurtarma kopyasını açık sahne olarak yükler (kaydedilene kadar diske yazılmaz). */
   restoreRecovery(resPath: string): OpenScene {
     const f = this.recoveryFile(resPath);
-    if (!existsSync(f)) throw new ProjectError(`Kurtarma kopyası yok: ${resPath}`);
+    if (!existsSync(f)) throw new ProjectError(`No recovery copy for: ${resPath}`);
     const abs = this.absPath(resPath);
     const o: OpenScene = {
       resPath,
@@ -193,7 +193,7 @@ export class GodotProject {
    * debounceMs ZORUNLU (kullanıcı belirler).
    */
   watch(debounceMs: number, onChange: (resPath: string) => void): () => void {
-    if (!(debounceMs >= 0)) throw new ProjectError("İzleyici gecikmesi belirtilmedi");
+    if (!(debounceMs >= 0)) throw new ProjectError("Watcher delay was not provided");
     const timers = new Map<string, NodeJS.Timeout>();
     this.watching++;
     const w: FSWatcher = watch(this.dir, { recursive: true }, (_ev, filename) => {

@@ -31,7 +31,7 @@ $("open").onclick = async () => {
       li.onclick = async () => renderTree(await window.studio.loadScene(s));
       ul.append(li);
     }
-    if (p.recoveries.length) say(`${p.recoveries.length} sahne için kurtarma kopyası var.`);
+    if (p.recoveries.length) say(`${p.recoveries.length} scene(s) have a recovery copy.`);
   } catch (e) { say(String(e.message ?? e)); }
 };
 
@@ -42,9 +42,9 @@ $("apply").onclick = async () => {
     const gp = $("godot").value.trim();
     if (gp) {
       const to = Number($("gto").value);
-      if (!(to > 0)) return say("Godot için zaman aşımı gir.");
+      if (!(to > 0)) return say("Enter a timeout for Godot.");
       const v = await window.studio.godotVersion(gp, to);
-      say(v ? `Godot ${v.raw}\nHedef ${v.target}: ${v.matchesTarget ? "uyuyor" : "UYMUYOR"}` : "Sürüm okunamadı.");
-    } else say("Ayarlar uygulandı.");
+      say(v ? `Godot ${v.raw}\nTarget ${v.target}: ${v.matchesTarget ? "matches" : "DOES NOT match"}` : "Could not read the version.");
+    } else say("Settings applied.");
   } catch (e) { say(String(e.message ?? e)); }
 };

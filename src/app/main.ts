@@ -9,12 +9,12 @@ let project: GodotProject | null = null;
 let stopAutosave: (() => void) | null = null;
 
 function requireProject(): GodotProject {
-  if (!project) throw new Error("Önce bir proje aç");
+  if (!project) throw new Error("Open a project first");
   return project;
 }
 
 ipcMain.handle("project:open", async () => {
-  const r = await dialog.showOpenDialog({ properties: ["openDirectory"], title: "Godot proje klasörünü seç (project.godot olan)" });
+  const r = await dialog.showOpenDialog({ properties: ["openDirectory"], title: "Select the Godot project folder (the one containing project.godot)" });
   if (r.canceled || !r.filePaths[0]) return null;
   stopAutosave?.();
   stopAutosave = null;
