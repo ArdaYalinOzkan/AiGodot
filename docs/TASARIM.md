@@ -6,14 +6,15 @@ Godot için Roblox Studio tarzı modelleme programı. Electron uygulaması, Godo
 
 1. **Tek gerçek kaynak proje dosyalarıdır.** Studio ayrı bir kayıt tutmaz. Kapatıp Godot'ta açınca her şey orada durur. Dosya izleyici çift yönlü senkron sağlar.
 2. **Ortak komut katmanı (Command Bus).** Her işlem bir komuttur (`set_property`, `create_terrain_brush`, `add_particle_emitter`...). Arayüz de AI da aynı komutları çağırır. Her komutun: adı, parametre şeması, undo'su ve "kim çağırabilir" etiketi vardır. AI'ın araç listesi bu şemalardan otomatik çıkar.
-3. **Modelleme sende, AI modelleme yapmaz.** AI parça oluşturmaz, parça geometrisini, boyutunu, konumunu, gruplamayı ve union/subtract işlemlerini değiştirmez. Bu kural komut katmanında zorla uygulanır, AI'ın sözüne bırakılmaz.
-4. **Scriptler sadece AI içindir.** Kullanıcıya script editörü yok. Script'leri AI yazar, Godot arkada doğrular. Kullanıcı en fazla salt okunur görüntüleyebilir (karar bekliyor).
+3. **Modelleme sende. AI modellemede en fazla öneri sunar.** Parça oluşturma, geometri, boyut, konum, gruplama ve union/subtract işlemlerini AI kendiliğinden yapmaz, sadece öneri yazar ("kapıya çerçeve eklenebilir"). Sen açıkça isteyip izin verdiğin an yapabilir, istemediğin sürece asla yapmaz. Bu kural komut katmanında zorla uygulanır, AI'ın sözüne bırakılmaz.
+4. **Scriptler sadece AI içindir ve kodu görmezsin.** Script editörü ve kod görüntüleyici yok. Bir script olduğunu, dosya adını ve istersen konumunu görürsün (örn. "kapi_kontrol.gd, scriptler/ klasöründe"), içeriğini asla. Arayüz AI çıktısındaki kod bloklarını süzer, sadece dosya adı ve "ne yaptı" özeti gösterir. Godot kodu arkada doğrular.
 5. **AI kapsamı iki katmanlıdır.**
    - *Bağlamsal:* seçtiğin grup/parça hedef olur ("bu bir kapı, düğmesine basılınca...").
    - *Genel:* tüm projeyi değiştirebilen genel AI menüsü (ışık, arazi, efekt, sahne yapısı, ayarlar). Blok tabanlı değildir.
-6. **AI izin matrisi.** Kategori bazında aç/kapa: Özellikler, Ortam/Işık, Arazi, Efekt/Animasyon, Karakter/NPC, Proje/Sahne, Script. "Modelleme" kategorisi kilitli.
+6. **AI izin matrisi.** Kategori bazında aç/kapa: Özellikler, Ortam/Işık, Arazi, Efekt/Animasyon, Proje/Sahne, Script. "Modelleme" kategorisi varsayılan **Sadece öneri** modundadır, "Serbest" yapmak için senin açık izin vermen gerekir.
 7. **AI'ın her işlemi geri alınabilir** ve "AI ne değiştirdi" listesinde görünür (diff + toplu geri al).
-8. **Görsel sadakat öncelik.** Işık motoru Godot'un `light_compute` (Burley + Schlick-GGX) hesabına, sky ambient ve tonemap formüllerine göre yazılır. Aynı sahne Godot'ta headless render edilip piksel farkı testiyle doğrulanır.
+8. **AI motoru bilgisayarında kurulu Claude Code'dur.** API anahtarı ve ayrı bir hesap gerekmez, Linux'ta Studio onu alt süreç olarak çalıştırır (ayrıntı bölüm 3b).
+9. **Görsel sadakat öncelik.** Işık motoru Godot'un `light_compute` (Burley + Schlick-GGX) hesabına, sky ambient ve tonemap formüllerine göre yazılır. Aynı sahne Godot'ta headless render edilip piksel farkı testiyle doğrulanır.
 
 ## 2. Seçilen özellikler ve kontrol kimde
 
@@ -26,7 +27,7 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 5 | Transparency, Reflectance | K+AI | alpha ve metallic/specular | 3 |
 | 6 | Anchored | K+AI | StaticBody3D / RigidBody3D seçimi. AI kodla uyum için değiştirebilir | 3 |
 | 7 | CanCollide / CanTouch / CanQuery | K+AI | Collision layer/mask. AI değiştirebilir | 3 |
-| 8 | Massless, yoğunluk, PhysicsMaterial | AI (+ özellik panelinde okuma) | | 5 |
+| 8 | Massless, yoğunluk, PhysicsMaterial | K+AI | | 5 |
 | 9 | Texture ve Decal | K | | 5 |
 | 12 | MeshPart (dışarıdan .glb/.obj) | K | Asset Manager ile bağlanır | 5 |
 | 13 | Boyut / ofset / pivot düzenleme | K | | 3 |
@@ -75,11 +76,12 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 56 | Atmosphere / sis | K+AI | | 2 |
 | 57 | Bloom, Blur, ColorCorrection, SunRays, DoF | K+AI | Environment efektleri. İlk sürümde Godot'a yazılır, önizlemede yaklaşık gösterilir | 5 |
 | 58 | Point / Spot / Surface ışık | K+AI | | 2 |
-| 59 | Gölge kalitesi | AI | | 2 |
+| 59 | Gölge kalitesi | K+AI | | 2 |
 | 60 | Gökyüzü ve HDRI özelleştirme | K+AI | | 2 |
 | 61 | Su ve hava durumu efektleri | K+AI | | 6 |
 
-### Arazi (K+AI)
+### Arazi (K+AI) – **ertelendi, acelesi yok**
+Tür kararı (voxel / heightmap) sonra verilecek. Aşama 6 yerine "sonra" listesinde.
 | # | Özellik | Not | Aşama |
 |---|---|---|---|
 | 62 | Fırçayla arazi çizme | Godot'ta yerleşik arazi yok, kendi sistemimiz | 6 |
@@ -88,7 +90,7 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 65 | Su | Shader tabanlı | 6 |
 | 66 | Malzeme boyama | Splatmap shader | 6 |
 
-### Animasyon ve efekt (hepsi AI, 67–73 için K+AI düzenleme arayüzü ayrıca karar bekliyor)
+### Animasyon ve efekt (hepsi K+AI: elle düzenleme arayüzü de olacak)
 | # | Özellik | Not | Aşama |
 |---|---|---|---|
 | 67 | Animation Editor | AnimationPlayer, `.tscn` içinde Animation kaynağı | 6 |
@@ -99,13 +101,8 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 72 | Ses (3D ses, gruplar) | AudioStreamPlayer3D | 6 |
 | 73 | Cutscene / kamera yolu | | 6 |
 
-### Karakter ve NPC (hepsi K+AI)
-| # | Özellik | Not | Aşama |
-|---|---|---|---|
-| 74 | Rig Builder | | 7 |
-| 75 | Humanoid (can, hız, zıplama) | CharacterBody3D şablonu, davranışlar AI scripti | 7 |
-| 76 | Avatar importer / giysi | **Anlamı netleşmeli**, aşağıda soru | 7 |
-| 77 | Pathfinding | NavigationRegion3D + AI scripti | 7 |
+### Karakter ve NPC
+**Yok.** Rig Builder, Humanoid ve avatar sistemleri (#74–76) kapsam dışı: Godot'ta karakteri oyunu tasarlarken sen yaparsın. Pathfinding (#77) karakter sistemi olmadığı için ayrı ele alınır: NavigationRegion3D'yi Studio ayarlar, davranışı AI scripti yazar (K+AI, Aşama 6). İstemezsen söyle, çıkarırım.
 
 ### Test ve proje
 | # | Özellik | Kontrol | Not | Aşama |
@@ -113,7 +110,6 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 85 | Play / Run / Stop | K | Godot arkadan oyunu başlatır | 4 |
 | 86 | Play Here | K | Geçici bir spawn noktası enjekte edilir, `.tscn` kirletilmez | 4 |
 | 88 | Cihaz emülatörü | K | Görünüm ve oyun penceresi boyutları | 5 |
-| 89 | Performans paneli | K | Play sırasında enjekte edilen küçük debug eklentisi FPS/çizim sayısını Studio'ya yollar | 5 |
 | 91 | Proje aç/kaydet, otomatik kaydet/kurtarma | K | | 1 |
 | 93 | Çoklu sahne | K+AI | AI sahne oluşturup bağlayabilir | 5 |
 
@@ -135,7 +131,22 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
                                    referans render, headless komutlar)
 ```
 
-Modüller: `core/tscn` (ayrıştırıcı), `core/commands`, `core/permissions`, `render/` (ışık motoru, CSG, arazi, parçacık önizleme), `ui/` (paneller), `ai/` (sağlayıcı, bağlam üretici, araç şemaları), `godot/` (süreç yönetimi, doğrulama, play).
+Modüller: `core/tscn` (ayrıştırıcı), `core/commands`, `core/permissions`, `render/` (ışık motoru, CSG, arazi, parçacık önizleme), `ui/` (paneller), `ai/` (Claude Code süreç yönetimi, yerel MCP sunucusu, bağlam üretici, araç şemaları, kod süzgeci), `godot/` (süreç yönetimi, doğrulama, play).
+
+## 3b. Claude Code entegrasyonu (Linux)
+
+Studio, kurulu `claude` komutunu alt süreç olarak başlatır (headless, akış çıktılı). Nasıl:
+
+- **Çalışma klasörü:** Godot proje klasörü. Claude Code dosyaları kendi araçlarıyla okur.
+- **Studio'nun yerel MCP sunucusu:** Studio açıkken `localhost`'ta küçük bir MCP sunucusu çalışır. Komut Katmanı'ndaki komutlar (`set_property`, `set_environment`, `add_particles`...) buradan Claude Code'a araç olarak sunulur. İzin matrisi bu sunucuda uygulanır: kilitli kategorinin aracı hiç görünmez.
+- **Dosya yazma kısıtı:** Claude Code'un kendi Edit/Write izni sadece `.gd` dosyalarına açılır, `.tscn` ve `project.godot` yazmaya kapatılır (deny kuralları). Sahne değişikliği yalnızca MCP komutlarıyla olur, böylece "modelleme yapmaz" kuralı atlatılamaz.
+- **Script doğrulama:** AI `.gd` yazınca Studio Godot'a headless kontrol yaptırır, hata varsa çıktıyı Claude Code'a geri verir, düzeltmesini ister.
+- **Kodu gizleme:** Akış çıktısındaki kod blokları ve dosya içerikleri arayüze ulaşmadan süzülür. Kullanıcı sadece "kapi_kontrol.gd yazıldı, scriptler/" ve düz dilde özeti görür.
+- **Modlar:** *Anında:* her istek hemen bir Claude Code çağrısı. *Birikmiş:* istekler kuyruğa girer, "çalıştır" deyince tek oturumda toplu işlenir.
+- **Maliyet ve limit:** Claude Code abonelik/kullanım limitini kullanır. Studio kullanım yoğunluğunu göstermez, limit hatasını okunur biçimde yüzeye çıkarır.
+- **Sağlık denetimi:** Açılışta `claude --version` ve oturum açık mı kontrol edilir, eksikse panel kurulum adımını gösterir.
+
+**Hedef platform: Linux.** Godot süreçleri, dosya izleme ve paketleme (AppImage/.deb) buna göre. Diğer platformlar sonra.
 
 ## 4. Aşamalar
 
@@ -143,19 +154,18 @@ Modüller: `core/tscn` (ayrıştırıcı), `core/commands`, `core/permissions`, 
 2. **Işık motoru:** Burley+GGX, sky ambient, tonemap, gölge, sis, ışık türleri, Godot ile piksel karşılaştırma testi
 3. **Modelleme çekirdeği:** viewport, parçalar, gruplar, Explorer, araçlar, malzeme/çarpışma özellikleri, paneller, kısayollar
    - **3b:** Union / Subtract / Intersect / Separate
-4. **AI çekirdeği:** komut katmanı üzerinden AI araçları, bağlamsal + genel menü, izin matrisi, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
-5. **Zenginleştirme:** Toolbox, Asset Manager, texture/decal, MeshPart, Export, efektler (#57), emülatör, performans paneli, çoklu sahne
-6. **Arazi ve efektler:** arazi, su, animasyon, parçacık, trail, outline, ses, cutscene
-7. **Karakter ve NPC:** rig, humanoid, pathfinding
+4. **AI çekirdeği:** Claude Code alt süreci + yerel MCP sunucusu, komut katmanı araçları, bağlamsal + genel menü, izin matrisi, kod gizleme süzgeci, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
+5. **Zenginleştirme:** Toolbox (yerel), Asset Manager, texture/decal, MeshPart, Export, efektler (#57), emülatör, çoklu sahne
+6. **Efektler:** su/hava, animasyon, parçacık, trail, outline, ses, cutscene, pathfinding
+7. **Arazi (ertelendi):** tür kararı sonra, fırça, generate, heightmap, su, malzeme boyama
 
 Işık motoru, modellemeden **önce** gelir çünkü sonradan düzeltmesi çok zor.
 
-## 5. Açık sorular
+## 5. Kararlar ve açık noktalar
 
-1. **Arazi türü:** Roblox gibi voxel (mağara/oyuk yapılabilir ama çok daha zor) mu, yükseklik haritası (heightmap, daha basit ve hızlı, mağara yok) mı?
-2. **Kural 3 (AI modelleme yapmaz):** Bu kural sabit mi kalsın, yoksa bir anahtarla açabileceğin bir izin mi olsun?
-3. **Script görüntüleme:** AI'ın yazdığı script'i salt okunur görmek ister misin (hatayı anlamak için), yoksa tamamen gizli mi?
-4. **#76 Avatar importer / giysi:** Roblox'taki gibi karakter özelleştirme sistemi mi demek istedin (giysi, aksesuar giydirme), yoksa dışarıdan karakter modeli (.glb) içe aktarmak mı?
-5. **#43 Toolbox:** İlk sürümde sadece yerel kütüphane yeterli mi? Çevrimiçi paylaşım için ayrıca bir sunucu gerekir.
-6. **Animasyon/efekt düzenleme (67-73):** AI yapsın dedin. Bunlar için kullanıcı arayüzünde de elle düzenleme olsun mu (zaman çizelgesi, parçacık ayar paneli)?
-7. **Eski sorular:** Godot sürümün, AI sağlayıcısı (Claude API?) ve düğme etkileşimi (E tuşu / temas / tıklama).
+Verilen kararlar: AI modellemede sadece öneri sunar (izinle açılır) · script kodu gizli, dosya adı ve konum görünür · karakter sistemi yok · arazi ertelendi · performans paneli (#89) çıkarıldı · AI motoru Claude Code, Linux · Toolbox ilk sürümde yerel · animasyon/efekt için hem AI hem elle arayüz.
+
+Varsayılanla ilerlediğim, istersen değiştirebileceğin:
+1. **Düğme etkileşimi:** varsayılan E tuşu, yakınlıkta. Proje ayarından değişir.
+2. **Godot sürümü:** Bilgisayarındaki kurulu Godot'u açılışta algılarım, `.tscn` biçimini ona göre yazarım.
+3. **Pathfinding (#77):** Kalsın mı, çıksın mı?
