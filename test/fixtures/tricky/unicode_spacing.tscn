@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="Türkçe ğüşiöç 🚪" type="Node3D"]
+note = "kapı ✓"
+   indented = 1
+		tabbed = 2
+
+
+
+[node name="B" type="Node" parent="."]

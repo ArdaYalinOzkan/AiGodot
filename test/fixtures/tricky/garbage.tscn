@@ -1,0 +1,4 @@
+garbage line without equals
+[gd_scene format=3]
+weird line
+[node name="A" type="Node"]

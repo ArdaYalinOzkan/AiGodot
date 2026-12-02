@@ -1,0 +1,36 @@
+; baştaki yorum
+[gd_scene load_steps=3 format=3 uid="uid://abc123"]
+
+[ext_resource type="Script" path="res://a [1].gd" id="1_abc"]
+
+[sub_resource type="Curve" id="Curve_x"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Res_y"]
+data = {
+"a": [
+[1, 2],
+[3, 4]
+],
+"b": "[node name=\"Fake\" type=\"Node\"]",
+&"c": Vector3(1, 2, 3)
+}
+packed = PackedStringArray("x]", "y=z", "[w")
+text = "satır 1
+[node name="Sahte" type="Node"]
+satır 3 ; yorum değil"
+
+[node name="Root" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("1_abc")
+metadata/note = "a = b"
+"quoted key" = 5
+
+; düğüm arası yorum
+[node name="Child" type="MeshInstance3D" parent="." groups=["a", "b]c"]]
+visible = false
+
+[connection signal="ready" from="Child" to="." method="_on_ready" flags=3]
+
+[editable path="Child"]

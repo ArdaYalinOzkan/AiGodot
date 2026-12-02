@@ -1,4 +1,14 @@
-# AiGodot Studio – Tasarım Belgesi (taslak 1)
+# AiGodot Studio – Tasarım Belgesi (taslak 2)
+
+## 0. Ürün tanımı
+
+Godot hâlâ Godot: sıfırdan oyun yapma aracı. **Bu Studio Roblox değil ve Roblox'u kopyalamaya çalışmıyor.** Yaptığı iki şey var:
+1. Modellemeyi rahatlatan, rahat bir **build mekaniği** (Roblox Studio'dan sadece "rahat his" alınır, özellik eşitliği hedef değil).
+2. **Kod yazmayı senden alır:** ne istersen AI'a söylersin, o yapar.
+
+Bu yüzden Roblox'a özgü kalıplar (Toolbox, hazır model pazarı vb.) ürüne dahil edilmez. AI'a ne dersen onu yapar, projeye önceden dayatılmış bir davranış yoktur.
+
+**Varsayılan yok ilkesi.** Studio ve geliştirme sürecinde hiçbir şey "varsayılan" diye kendiliğinden seçilmez: etkileşim türü, Godot sürümü, AI izinleri, snap adımı, malzeme, kamera hızı, her şey kullanıcıdan gelir. Değer belirtilmemişse Studio sormak zorundadır ya da özelliği kapalı bırakır. Bir ayarı kullanıcı seçene kadar sessizce dolduran kod yazılmaz. Tek istisna Godot'un kendi dosya biçiminin gerektirdiği zorunlu alanlardır (örn. `format=3`), bunlar kullanıcı ayarı değil, biçimin kuralıdır.
 
 Godot için Roblox Studio tarzı modelleme programı. Electron uygulaması, Godot arkada çalışır, proje dosyaları (`.tscn`, `.gd`, `project.godot`) tek gerçek kaynaktır.
 
@@ -11,7 +21,7 @@ Godot için Roblox Studio tarzı modelleme programı. Electron uygulaması, Godo
 5. **AI kapsamı iki katmanlıdır.**
    - *Bağlamsal:* seçtiğin grup/parça hedef olur ("bu bir kapı, düğmesine basılınca...").
    - *Genel:* tüm projeyi değiştirebilen genel AI menüsü (ışık, arazi, efekt, sahne yapısı, ayarlar). Blok tabanlı değildir.
-6. **AI izin matrisi.** Kategori bazında aç/kapa: Özellikler, Ortam/Işık, Arazi, Efekt/Animasyon, Proje/Sahne, Script. "Modelleme" kategorisi varsayılan **Sadece öneri** modundadır, "Serbest" yapmak için senin açık izin vermen gerekir.
+6. **AI izin matrisi.** Kategori bazında aç/kapa: Özellikler, Ortam/Işık, Arazi, Efekt/Animasyon, Proje/Sahne, Script. Senin kuralın: AI modellemede **en fazla öneri** sunar, sen açıkça isteyip izin vermedikçe yapmaz. Diğer kategorilerin izni de senin seçimin, baştan açık gelmez.
 7. **AI'ın her işlemi geri alınabilir** ve "AI ne değiştirdi" listesinde görünür (diff + toplu geri al).
 8. **AI motoru bilgisayarında kurulu Claude Code'dur.** API anahtarı ve ayrı bir hesap gerekmez, Linux'ta Studio onu alt süreç olarak çalıştırır (ayrıntı bölüm 3b).
 9. **Görsel sadakat öncelik.** Işık motoru Godot'un `light_compute` (Burley + Schlick-GGX) hesabına, sky ambient ve tonemap formüllerine göre yazılır. Aynı sahne Godot'ta headless render edilip piksel farkı testiyle doğrulanır.
@@ -62,7 +72,6 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 ### Paneller
 | # | Özellik | Kontrol | Not | Aşama |
 |---|---|---|---|---|
-| 43 | Toolbox ve model pazarı | K | İlk sürümde yerel kütüphane. Çevrimiçi paylaşım ayrı bir sunucu işi, sonraya | 5 |
 | 46 | Asset Manager | K+AI | AI kullanılabilir asset listesini görür | 5 |
 | 49 | Attributes editörü | K+AI | Düğüm metadata'sına yazılır, AI scriptleri okur | 3 |
 | 50 | Dockable panel düzeni, kaydetme | K | | 3 |
@@ -155,7 +164,7 @@ Studio, kurulu `claude` komutunu alt süreç olarak başlatır (headless, akış
 3. **Modelleme çekirdeği:** viewport, parçalar, gruplar, Explorer, araçlar, malzeme/çarpışma özellikleri, paneller, kısayollar
    - **3b:** Union / Subtract / Intersect / Separate
 4. **AI çekirdeği:** Claude Code alt süreci + yerel MCP sunucusu, komut katmanı araçları, bağlamsal + genel menü, izin matrisi, kod gizleme süzgeci, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
-5. **Zenginleştirme:** Toolbox (yerel), Asset Manager, texture/decal, MeshPart, Export, efektler (#57), emülatör, çoklu sahne
+5. **Zenginleştirme:** Asset Manager, texture/decal, MeshPart, Export, efektler (#57), emülatör, çoklu sahne
 6. **Efektler:** su/hava, animasyon, parçacık, trail, outline, ses, cutscene, pathfinding
 7. **Arazi (ertelendi):** tür kararı sonra, fırça, generate, heightmap, su, malzeme boyama
 
@@ -163,9 +172,8 @@ Işık motoru, modellemeden **önce** gelir çünkü sonradan düzeltmesi çok z
 
 ## 5. Kararlar ve açık noktalar
 
-Verilen kararlar: AI modellemede sadece öneri sunar (izinle açılır) · script kodu gizli, dosya adı ve konum görünür · karakter sistemi yok · arazi ertelendi · performans paneli (#89) çıkarıldı · AI motoru Claude Code, Linux · Toolbox ilk sürümde yerel · animasyon/efekt için hem AI hem elle arayüz.
+Verilen kararlar: AI modellemede sadece öneri sunar (izinle açılır) · script kodu gizli, dosya adı ve konum görünür · karakter sistemi yok · arazi ertelendi · performans paneli (#89) çıkarıldı · **Toolbox/model pazarı iptal** · AI motoru Claude Code, Linux · animasyon/efekt için hem AI hem elle arayüz · ürün Roblox kopyası değil, sadece rahat build mekaniği + AI kodlama.
 
-Varsayılanla ilerlediğim, istersen değiştirebileceğin:
-1. **Düğme etkileşimi:** varsayılan E tuşu, yakınlıkta. Proje ayarından değişir.
-2. **Godot sürümü:** Bilgisayarındaki kurulu Godot'u açılışta algılarım, `.tscn` biçimini ona göre yazarım.
-3. **Pathfinding (#77):** Kalsın mı, çıksın mı?
+Henüz senden gelmemiş, bu yüzden **Studio ilgili özelliği sen karar verene kadar kapalı tutar / sorar**:
+1. **Godot sürümü:** Hangi sürümle çalışacağız? (Biçimin sürüme bağlı kısımları buna göre yazılır.)
+2. **Pathfinding (#77):** Kalsın mı, çıksın mı?
