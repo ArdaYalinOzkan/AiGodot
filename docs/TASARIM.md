@@ -13,7 +13,9 @@ Bu yüzden Roblox'a özgü kalıplar (Toolbox, hazır model pazarı vb.) ürüne
 1. **Studio'nun kendi kontrolleri: kolaylık önceliklidir, biz tasarlarız.** Editör kamerası, bloğu tutup taşıma/döndürme/boyutlandırma, grid, gruplama, seçim: Roblox Studio'daki rahatlıkta olur. Roblox referansı burada serbesttir, çünkü bunlar oyunun parçası değil, Studio'nun kendi arayüzüdür.
 2. **Oyunun içeriği: tercih yok.** Studio hiçbir oyun tasarımı kararı vermez: hazır oyuncu karakteri yok, R6/R15 gibi standart yok, hazır oyun kamerası ya da kontrol şeması yok, hazır fizik/etkileşim kalıbı yok, şablon yok. Kullanıcı gerçek Godot'ta ne kadar özgürse Studio'da da o kadar özgürdür: Godot'un sunduğu seçeneklerin **hiçbiri gizlenmez**.
 
-**Kolay görünüm + gelişmiş görünüm.** Godot'un teknik terimleri (StaticBody3D, collision layer...) çoğu kişiye zor gelir. Bu yüzden her ayar iki katmanlıdır: *Kolay görünüm* sade Türkçe isimler ve tek cümlelik açıklama kullanır, *Gelişmiş görünüm* Godot'un ham adlarını ve tüm seçeneklerini gösterir. Kolay görünüm özgürlüğü azaltmaz, sadece aynı seçeneklere kolay yol açar. Her kolay seçenek hangi Godot ayarına karşılık geldiğini gösterir. Kolay görünümde bile hiçbir seçenek önceden işaretli gelmez (varsayılan yok ilkesi).
+**Program dili İngilizce.** Arayüzdeki tüm metinler, hata mesajları, ayar adları ve "kolay görünüm" isimleri İngilizcedir. (Bu belge ve bizim konuşmamız Türkçe kalır, program dili ayrıdır.) Aşağıda Türkçe yazılan "kolay isimler" tasarım anlatımıdır, programda karşılıkları İngilizce olur.
+
+**Kolay görünüm + gelişmiş görünüm.** Godot'un teknik terimleri (StaticBody3D, collision layer...) çoğu kişiye zor gelir. Bu yüzden her ayar iki katmanlıdır: *Kolay görünüm* sade (İngilizce) isimler ve tek cümlelik açıklama kullanır, *Gelişmiş görünüm* Godot'un ham adlarını ve tüm seçeneklerini gösterir. Kolay görünüm özgürlüğü azaltmaz, sadece aynı seçeneklere kolay yol açar. Her kolay seçenek hangi Godot ayarına karşılık geldiğini gösterir. Kolay görünümde bile hiçbir seçenek önceden işaretli gelmez (varsayılan yok ilkesi).
 
 **Varsayılan yok ilkesi.** Studio ve geliştirme sürecinde hiçbir şey "varsayılan" diye kendiliğinden seçilmez: etkileşim türü, Godot sürümü, AI izinleri, snap adımı, malzeme, kamera hızı, her şey kullanıcıdan gelir. Değer belirtilmemişse Studio sormak zorundadır ya da özelliği kapalı bırakır. Bir ayarı kullanıcı seçene kadar sessizce dolduran kod yazılmaz. Tek istisna Godot'un kendi dosya biçiminin gerektirdiği zorunlu alanlardır (örn. `format=3`), bunlar kullanıcı ayarı değil, biçimin kuralıdır.
 
@@ -42,7 +44,7 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 |---|---|---|---|---|
 | 4 | Renk ve malzeme | K+AI | Kolay görünümde sade seçimler (renk, parlaklık, saydamlık, metal...), gelişmiş görünümde Godot'un tüm Material tipleri ve özellikleri. Godot'un kendi kolay malzeme seçenekleri varsa onlar kullanılır | 3 |
 | 5 | Transparency, Reflectance | K+AI | alpha ve metallic/specular | 3 |
-| 6 | Hareket türü | K+AI | Kolay görünümde 6 sade seçenek (aşağıdaki tablo), gelişmiş görünümde Godot'un ham gövde türleri. AI kodla uyum için değiştirebilir | 3 |
+| 6 | Hareket türü | K+AI | Kolay görünümde 6 sade seçenek (aşağıdaki tablo; İngilizce adlar programda görünen adlardır), gelişmiş görünümde Godot'un ham gövde türleri. AI kodla uyum için değiştirebilir | 3 |
 | 7 | Çarpışma ve dokunma | K+AI | Kolay görünümde sade anahtarlar (katı mı, dokunmayı algılar mı, tıklanabilir mi), gelişmiş görünümde collision layer/mask ve shape. AI değiştirebilir | 3 |
 | 8 | Massless, yoğunluk, PhysicsMaterial | K+AI | | 5 |
 | 9 | Texture ve Decal | K | | 5 |
@@ -52,14 +54,14 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 #### Hareket türü (kolay görünüm → Godot karşılığı)
 Hiçbiri önceden seçili gelmez. Kullanıcı seçer.
 
-| Kolay isim | Ne demek | Godot karşılığı |
+| Programda görünen ad | Ne demek | Godot karşılığı |
 |---|---|---|
-| **Çarpışmasız** | Sadece görüntü. Çarpışma yok, içinden geçilir | Gövdesiz MeshInstance3D |
-| **Sabit** | Yerinde durur, katıdır, hareket etmez (duvar, zemin) | StaticBody3D |
-| **Sabit ama hareket edebilir** | Normalde durur ama sen ya da kod hareket ettirince üstündekileri taşır, iter (kapı, asansör, hareketli platform) | AnimatableBody3D |
-| **Fizikli** | Yerçekimi ve çarpmalarla kendisi düşer, yuvarlanır (top, kasa) | RigidBody3D |
-| **Kodla yürüyen** | Fizik kendiliğinden yok, kod hareket ettirir, duvara çarpar (karakter, düşman) | CharacterBody3D |
-| **Bölge** | Katı değil, içinden geçilir ama biri girince/çıkınca haber verir (tetik alanı, dokunma algılama) | Area3D |
+| **No collision** (Çarpışmasız) | Sadece görüntü. Çarpışma yok, içinden geçilir | Gövdesiz MeshInstance3D |
+| **Fixed** (Sabit) | Yerinde durur, katıdır, hareket etmez (duvar, zemin) | StaticBody3D |
+| **Fixed, but movable** (Sabit ama hareket edebilir) | Normalde durur ama sen ya da kod hareket ettirince üstündekileri taşır, iter (kapı, asansör, hareketli platform) | AnimatableBody3D |
+| **Physics-driven** (Fizikli) | Yerçekimi ve çarpmalarla kendisi düşer, yuvarlanır (top, kasa) | RigidBody3D |
+| **Code-controlled** (Kodla yürüyen) | Fizik kendiliğinden yok, kod hareket ettirir, duvara çarpar (karakter, düşman) | CharacterBody3D |
+| **Trigger zone** (Bölge) | Katı değil, içinden geçilir ama biri girince/çıkınca haber verir (tetik alanı, dokunma algılama) | Area3D |
 
 "Sabit ama hareket edebilir", Roblox'taki Anchored fikrinin Godot'ta doğru karşılığıdır: tamamen sabit görünür ama hareket ettirilebilir.
 
@@ -132,7 +134,7 @@ Tür kararı (voxel / heightmap) sonra verilecek. Aşama 6 yerine "sonra" listes
 | 73 | Cutscene / kamera yolu | | 6 |
 
 ### Karakter ve NPC
-**Yok.** Rig Builder, Humanoid ve avatar sistemleri (#74–76) kapsam dışı: Godot'ta karakteri oyunu tasarlarken sen yaparsın. Pathfinding (#77) karakter sistemi olmadığı için ayrı ele alınır: NavigationRegion3D'yi Studio ayarlar, davranışı AI scripti yazar (K+AI, Aşama 6). İstemezsen söyle, çıkarırım.
+**Yok.** Rig Builder, Humanoid ve avatar sistemleri (#74–76) kapsam dışı: Godot'ta karakteri oyunu tasarlarken sen yaparsın. Pathfinding (#77) karakter sistemi olmadığı için ayrı ele alınır: NavigationRegion3D'yi Studio ayarlar, davranışı AI scripti yazar (K+AI, Aşama 6). Karar: kalıyor.
 
 ### Test ve proje
 | # | Özellik | Kontrol | Not | Aşama |
@@ -197,4 +199,4 @@ Verilen kararlar: AI modellemede sadece öneri sunar (izinle açılır) · scrip
 
 Henüz senden gelmemiş, bu yüzden **Studio ilgili özelliği sen karar verene kadar kapalı tutar / sorar**:
 1. **Godot sürümü:** Hangi sürümle çalışacağız? (Biçimin sürüme bağlı kısımları buna göre yazılır.)
-2. **Pathfinding (#77):** Kalsın mı, çıksın mı?
+2. **AI ile konuşma dili:** Arayüz İngilizce ama AI'a istediğin dilde (ör. Türkçe) yazabilirsin. Bunun için ayrı bir kısıtlama koymuyorum, istersen söyle.
