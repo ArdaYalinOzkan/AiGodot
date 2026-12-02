@@ -8,7 +8,12 @@ Godot hâlâ Godot: sıfırdan oyun yapma aracı. **Bu Studio Roblox değil ve R
 
 Bu yüzden Roblox'a özgü kalıplar (Toolbox, hazır model pazarı vb.) ürüne dahil edilmez. AI'a ne dersen onu yapar, projeye önceden dayatılmış bir davranış yoktur.
 
-**Tercih yok ilkesi (motor özgürlüğü).** Studio hiçbir oyun tasarımı kararı vermez ve hiçbir standart dayatmaz: hazır oyuncu karakteri yok, R6/R15 gibi standart yok, hazır kontrol şeması yok, hazır kamera yok, hazır fizik/etkileşim kalıbı yok. Kullanıcı gerçek Godot'ta ne kadar özgürse Studio'da da o kadar özgürdür. Studio'nun işi, Godot'un sunduğu seçeneklerin **tamamını** rahat bir arayüzle ve AI ile kullanılabilir kılmaktır, bir kısmını öne çıkarıp ötekileri gizlemek ya da yeniden adlandırıp daraltmak değil. Bir özellik Roblox'ta böyle çalışıyor diye Studio'da öyle çalışmaz; Godot'ta nasılsa öyle sunulur (Godot'un kendi terimleri, tüm node türleri, tüm özellikleri).
+**İki katman, iki ayrı kural.**
+
+1. **Studio'nun kendi kontrolleri: kolaylık önceliklidir, biz tasarlarız.** Editör kamerası, bloğu tutup taşıma/döndürme/boyutlandırma, grid, gruplama, seçim: Roblox Studio'daki rahatlıkta olur. Roblox referansı burada serbesttir, çünkü bunlar oyunun parçası değil, Studio'nun kendi arayüzüdür.
+2. **Oyunun içeriği: tercih yok.** Studio hiçbir oyun tasarımı kararı vermez: hazır oyuncu karakteri yok, R6/R15 gibi standart yok, hazır oyun kamerası ya da kontrol şeması yok, hazır fizik/etkileşim kalıbı yok, şablon yok. Kullanıcı gerçek Godot'ta ne kadar özgürse Studio'da da o kadar özgürdür: Godot'un sunduğu seçeneklerin **hiçbiri gizlenmez**.
+
+**Kolay görünüm + gelişmiş görünüm.** Godot'un teknik terimleri (StaticBody3D, collision layer...) çoğu kişiye zor gelir. Bu yüzden her ayar iki katmanlıdır: *Kolay görünüm* sade Türkçe isimler ve tek cümlelik açıklama kullanır, *Gelişmiş görünüm* Godot'un ham adlarını ve tüm seçeneklerini gösterir. Kolay görünüm özgürlüğü azaltmaz, sadece aynı seçeneklere kolay yol açar. Her kolay seçenek hangi Godot ayarına karşılık geldiğini gösterir. Kolay görünümde bile hiçbir seçenek önceden işaretli gelmez (varsayılan yok ilkesi).
 
 **Varsayılan yok ilkesi.** Studio ve geliştirme sürecinde hiçbir şey "varsayılan" diye kendiliğinden seçilmez: etkileşim türü, Godot sürümü, AI izinleri, snap adımı, malzeme, kamera hızı, her şey kullanıcıdan gelir. Değer belirtilmemişse Studio sormak zorundadır ya da özelliği kapalı bırakır. Bir ayarı kullanıcı seçene kadar sessizce dolduran kod yazılmaz. Tek istisna Godot'un kendi dosya biçiminin gerektirdiği zorunlu alanlardır (örn. `format=3`), bunlar kullanıcı ayarı değil, biçimin kuralıdır.
 
@@ -35,14 +40,28 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 ### Parça ve malzeme
 | # | Özellik | Kontrol | Not | Aşama |
 |---|---|---|---|---|
-| 4 | Renk ve malzeme | K+AI | Godot'un Material tipleri ve tüm özellikleri olduğu gibi (ön ayar listesi dayatılmaz) | 3 |
+| 4 | Renk ve malzeme | K+AI | Kolay görünümde sade seçimler (renk, parlaklık, saydamlık, metal...), gelişmiş görünümde Godot'un tüm Material tipleri ve özellikleri. Godot'un kendi kolay malzeme seçenekleri varsa onlar kullanılır | 3 |
 | 5 | Transparency, Reflectance | K+AI | alpha ve metallic/specular | 3 |
-| 6 | Fizik gövdesi türü | K+AI | Godot'un tüm gövde türleri (hiçbiri, StaticBody3D, RigidBody3D, CharacterBody3D, AnimatableBody3D, Area3D...) kullanıcı seçer. AI kodla uyum için değiştirebilir | 3 |
-| 7 | Çarpışma ayarları | K+AI | Godot'un collision layer/mask ve shape seçenekleri olduğu gibi. AI değiştirebilir | 3 |
+| 6 | Hareket türü | K+AI | Kolay görünümde 6 sade seçenek (aşağıdaki tablo), gelişmiş görünümde Godot'un ham gövde türleri. AI kodla uyum için değiştirebilir | 3 |
+| 7 | Çarpışma ve dokunma | K+AI | Kolay görünümde sade anahtarlar (katı mı, dokunmayı algılar mı, tıklanabilir mi), gelişmiş görünümde collision layer/mask ve shape. AI değiştirebilir | 3 |
 | 8 | Massless, yoğunluk, PhysicsMaterial | K+AI | | 5 |
 | 9 | Texture ve Decal | K | | 5 |
 | 12 | MeshPart (dışarıdan .glb/.obj) | K | Asset Manager ile bağlanır | 5 |
 | 13 | Boyut / ofset / pivot düzenleme | K | | 3 |
+
+#### Hareket türü (kolay görünüm → Godot karşılığı)
+Hiçbiri önceden seçili gelmez. Kullanıcı seçer.
+
+| Kolay isim | Ne demek | Godot karşılığı |
+|---|---|---|
+| **Çarpışmasız** | Sadece görüntü. Çarpışma yok, içinden geçilir | Gövdesiz MeshInstance3D |
+| **Sabit** | Yerinde durur, katıdır, hareket etmez (duvar, zemin) | StaticBody3D |
+| **Sabit ama hareket edebilir** | Normalde durur ama sen ya da kod hareket ettirince üstündekileri taşır, iter (kapı, asansör, hareketli platform) | AnimatableBody3D |
+| **Fizikli** | Yerçekimi ve çarpmalarla kendisi düşer, yuvarlanır (top, kasa) | RigidBody3D |
+| **Kodla yürüyen** | Fizik kendiliğinden yok, kod hareket ettirir, duvara çarpar (karakter, düşman) | CharacterBody3D |
+| **Bölge** | Katı değil, içinden geçilir ama biri girince/çıkınca haber verir (tetik alanı, dokunma algılama) | Area3D |
+
+"Sabit ama hareket edebilir", Roblox'taki Anchored fikrinin Godot'ta doğru karşılığıdır: tamamen sabit görünür ama hareket ettirilebilir.
 
 ### Gruplama
 | # | Özellik | Kontrol | Not | Aşama |
@@ -68,7 +87,7 @@ Kontrol: **K** = kullanıcı arayüzü, **AI** = yalnız AI, **K+AI** = ikisi de
 | 31 | Kopyala / yapıştır / çoğalt | K | 3 |
 | 33 | Duplicate/Distribute tool (diziyi çoğalt) | K | 3 |
 | 37 | Seçim sınır kutusu ve boyut etiketi | K | 3 |
-| 38 | Odaklan, editör kamera dolaşımı | K | 3 |
+| 38 | Odaklan ve editör kamerası | K | Roblox Studio'daki kolay kamera kontrolleri (Studio'nun kendi arayüzü olduğu için serbest) | 3 |
 | 39 | Collisions modu (sürüklerken çarpışma) | K | 4 (Godot fiziğine ihtiyaç duyar, açık risk) |
 
 ### Paneller
