@@ -152,23 +152,28 @@ Tür kararı (voxel / heightmap) sonra verilecek. Aşama 6 yerine "sonra" listes
 ## 2b. AI mesaj kutusu: gösterip alıntılama (mentions)
 
 **Sorun:** "Kapının yanındaki iki düğmeden alttakini..." gibi tarifler hem zahmetli hem belirsiz.
-**Çözüm:** Mesaj kutusunun altında bir **Pick from scene** düğmesi.
+**Çözüm:** Mesaj kutusunun altında **iki düğme**.
 
-**Akış:**
-1. Mesajı yazarken bir yerde durursun, **Pick from scene** düğmesine basarsın.
-2. Seçim moduna girilir: fareyle 3D görünümden bir blok, grup, trigger zone, ışık, herhangi bir node'u ya da Explorer/Asset Manager'dan bir asset'i (model, doku, ses, script dosyası adı...) gösterirsin.
-3. Seçtiğin şey, yarım bıraktığın cümlede **imlecin olduğu yere** bir etiket (chip) olarak eklenir. Etiket nesnenin adını ve türünü gösterir (ör. `Button_B · Trigger zone`).
-4. Yazmaya kaldığın yerden devam edersin. Aynı mesajda istediğin kadar etiket olabilir.
+### Düğme 1: Pick object / asset
+1. Mesajı yazarken bir yerde durursun, düğmeye basarsın.
+2. Seçim moduna girilir: 3D görünümden bir blok, grup, trigger zone, ışık, herhangi bir node'u ya da Explorer / Asset Manager'dan bir asset'i (model, doku, ses, script dosya adı...) gösterirsin.
+3. **Her tıklamadan sonra seçim modu kapanır.** Arka arkaya birden fazla nesne göstermek için **Ctrl basılı tutarak** tıklarsın: Ctrl basılı kaldığı sürece mod açık kalır, Ctrl bırakılınca ya da normal tıklamada kapanır. Esc iptal eder.
+4. Seçilen her şey, yarım bıraktığın cümlede **imlecin olduğu yere** etiket (chip) olarak eklenir (ör. `Button_B · Trigger zone`). Yazmaya kaldığın yerden devam edersin.
 
-Örnek: "Kapıyı `Door` ... `Button_B` e basılınca 2,5 saniyede aç, 5 saniye sonra kapat."
+### Düğme 2: Pick position
+Bir nesneyi değil, 3D uzayda bir **koordinatı** göstermek içindir.
+1. Düğmeye basarsın, 3D görünümde bir yere tıklarsın: **bir pivot** (üç eksenli taşıma tutacağı) tam o noktaya konur.
+2. Pivotu X/Y/Z eksenlerinde fareyle sürükleyerek tam istediğin yere getirirsin (Studio'nun kendi taşıma araçlarındaki gibi, snap ayarı geçerlidir).
+3. Bitince **sohbet penceresine döner** ve bir **onay** istenir (Confirm / Cancel). Cancel etiketi eklemeden çıkar.
+4. Confirm'de, cümlede imlecin olduğu yere bir **koordinat etiketi** eklenir (ör. `Position (4.5, 0, -2)`). AI'a dünya koordinatı olarak gider.
 
-**Ayrıntılar:**
-- Etiketin üzerine gelince, 3D görünümde o nesne vurgulanır. Etikete tıklayınca kamera ona odaklanır.
-- Etiket silinebilir, taşınabilir, mesaj içinde başka yere sürüklenebilir.
-- AI'a giden mesajda her etiket, nesnenin kimliğiyle değiştirilir ve sonuna bir **"Referenced objects"** bloğu eklenir: yol, tür, ebeveyn, kardeşler, boyut/konum, bağlı script dosyasının adı (içeriği değil). Böylece AI hangi nesne olduğunu belirsizlik olmadan bilir.
-- Nesne Studio içinde yeniden adlandırılır ya da taşınırsa etiket güncellenir. Godot'ta dışarıdan değişip bulunamıyorsa etiket kırmızı olur ve göndermeden önce uyarır.
+### Ortak ayrıntılar
+- Etiketin üzerine gelince, 3D görünümde o nesne ya da nokta vurgulanır. Etikete tıklayınca kamera ona odaklanır.
+- Etiket silinebilir, mesaj içinde başka yere taşınabilir. Aynı mesajda istediğin kadar etiket olabilir.
+- AI'a giden mesajda her etiket nesnenin/noktanın kimliğiyle değiştirilir ve sonuna bir **"Referenced objects"** bloğu eklenir: yol, tür, ebeveyn, kardeşler, boyut/konum, bağlı script dosyasının adı (içeriği değil). Böylece AI neyin kastedildiğini belirsizlik olmadan bilir. Koordinat etiketinde sadece koordinat gider.
+- Nesne Studio içinde yeniden adlandırılır ya da taşınırsa etiket güncellenir. Godot'ta dışarıdan değişip bulunamıyorsa etiket kırmızı olur ve göndermeden önce uyarır. Koordinat etiketleri sabit kalır (nesneye bağlı değil).
 - Aynı kutu hem bağlamsal hem genel AI menüsünde geçerlidir.
-- Yazılımsal olarak: etiket, mesaj modelinde `{ type: "node" | "asset", ref, label }` biçiminde bir parçadır, düz metinle iç içe geçer.
+- Mesaj modelinde etiket, düz metinle iç içe geçen bir parçadır: `{ type: "node" | "asset" | "position", ... }`.
 
 ## 3. Mimari etkiler
 
@@ -211,7 +216,7 @@ Studio, kurulu `claude` komutunu alt süreç olarak başlatır (headless, akış
 2. **Işık motoru:** Burley+GGX, sky ambient, tonemap, gölge, sis, ışık türleri, Godot ile piksel karşılaştırma testi
 3. **Modelleme çekirdeği:** viewport, parçalar, gruplar, Explorer, araçlar, malzeme/çarpışma özellikleri, paneller, kısayollar
    - **3b:** Union / Subtract / Intersect / Separate
-4. **AI çekirdeği:** Claude Code alt süreci + yerel MCP sunucusu, mesaj kutusu ve **Pick from scene** etiketleri (2b), komut katmanı araçları, bağlamsal + genel menü, izin matrisi, kod gizleme süzgeci, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
+4. **AI çekirdeği:** Claude Code alt süreci + yerel MCP sunucusu, mesaj kutusu, **Pick object / asset** ve **Pick position** etiketleri (2b), komut katmanı araçları, bağlamsal + genel menü, izin matrisi, kod gizleme süzgeci, script yazma + Godot doğrulama döngüsü, kapı örneği, anında/birikmiş mod, Play / Play Here
 5. **Zenginleştirme:** Asset Manager, texture/decal, MeshPart, Export, efektler (#57), emülatör, çoklu sahne
 6. **Efektler:** su/hava, animasyon, parçacık, trail, outline, ses, cutscene, pathfinding
 7. **Arazi (ertelendi):** tür kararı sonra, fırça, generate, heightmap, su, malzeme boyama
